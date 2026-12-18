@@ -1,0 +1,21 @@
+{
+  "description": "4 GB VRAM / 16 GB RAM / full native 256K context preset (Q4_0 KV in pinned RAM — 5.0/15 GiB RAM, 400 GPU experts, 0 VRAM growth)",
+  "recommended_args": [
+    "--max-context", "262144",
+    "--kv", "q4_0",
+    "--kv-block-cache", "1024",
+    "--kv-block-stage-above", "0",
+    "--vram-reserve-mib", "256",
+    "--vram-pool",
+    "--ple-direct",
+    "--cold-lut",
+    "--defer-rank", "3",
+    "--pin-workers", "auto",
+    "--prompt-batch", "512",
+    "--stage-ahead", "256",
+    "--stage-ring", "1",
+    "--stage-next", "1",
+    "--stage-read-mib", "512",
+    "--prefill-prefetch"
+  ]
+}

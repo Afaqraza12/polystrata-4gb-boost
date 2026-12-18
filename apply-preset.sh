@@ -3,10 +3,10 @@ set -euo pipefail
 
 CFG="${1:-}"
 KV_FMT="${KV_FMT:-q4_0}"
-MAX_CTX="${MAX_CTX:-63488}"
+MAX_CTX="${MAX_CTX:-262144}"
 
 if [[ -z "$CFG" || ! -f "$CFG" ]]; then
-  echo "Usage: [KV_FMT=q4_0|q8_0] [MAX_CTX=63488] ./apply-preset.sh <path-to-strata-model.json>"
+  echo "Usage: [KV_FMT=q4_0|q8_0] [MAX_CTX=63488|131072|262144] ./apply-preset.sh <path-to-strata-model.json>"
   exit 1
 fi
 

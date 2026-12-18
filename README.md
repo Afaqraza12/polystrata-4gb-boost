@@ -1,6 +1,6 @@
 # polystrata-4gb-boost
 
-**4× faster prefill (`49 → 198 t/s`), `~35 t/s` sustained thinking decode, and `43–50 t/s` sustained coding decode on Qwen4-35B-A3B (`IQ3_S-GSQ`) at full 62K context — running on a 2019 4 GB NVIDIA GTX 1650 laptop (16 GB RAM).**
+**4× faster prefill (`49 → 198 t/s`), `~35 t/s` sustained thinking decode, `43–50 t/s` sustained coding decode, and full native `256K` (`262,144`) context on Qwen4-35B-A3B (`IQ3_S-GSQ`) — running on a 2019 4 GB NVIDIA GTX 1650 laptop (16 GB RAM).**
 
 Built for **4 GB VRAM / non-RTX Turing & Pascal GPUs** (GTX 1650, GTX 1650 Ti, GTX 1660, GTX 1660 Super/Ti, GTX 1060/1070/1080) running [simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata).
 
@@ -9,6 +9,8 @@ Built for **4 GB VRAM / non-RTX Turing & Pascal GPUs** (GTX 1650, GTX 1650 Ti, G
 | ![Before: 49 t/s stock prefill](assets/before-prefill.jpg) | ![After: 178 t/s dp4a MMQ prefill](assets/after-prefill.jpg) |
 
 ![Sustained 43.2 t/s decode over 4,208 tokens & 198 t/s prefill on GTX 1650](assets/after-decode.jpg)
+
+![Full native 256K context on 4 GB GTX 1650 with 400 GPU experts & only 5.0/15 GB RAM](assets/after-256k.jpg)
 
 ---
 
@@ -41,7 +43,7 @@ Built for **4 GB VRAM / non-RTX Turing & Pascal GPUs** (GTX 1650, GTX 1650 Ti, G
 | **Sustained Coding / Tool-Call Decode** | `16–28 t/s` | **`43–50 t/s`** (verified over 4,200+ tokens) | **~2× faster** |
 | **PCIe Feed Throughput** | `5–65 MB/s` | **`6,350 MB/s`** (Gen3 x16) | Fully saturated |
 | **System Swap Usage (16 GB RAM)** | `2.0 GB` (thrashing) | **`0.4 GB`** (`--ple-direct`) | **-80% swap** |
-| **28K–62K Long-Context Stability** | OOM / `125` experts (`0.1 GB`) | **Stable at 28K+ → 62K** (`--kv-block-stage-above 0`) | Zero OOM |
+| **28K–256K Long-Context Stability** | OOM at 28K / `125` experts (`0.1 GB`) | **Full native `256K` (`262,144`) · `400` GPU experts · `5.0 / 15 GiB` RAM** | **4× context, zero OOM** |
 | **GPU Temp / Power (Sustained)** | `74°C` / `39 W` | **`60–76°C` / `47–52 W`** | Cool, zero throttle |
 
 ---
@@ -70,7 +72,7 @@ chmod +x install.sh apply-preset.sh
 ./install.sh
 ```
 
-Apply the 4 GB / 62K preset to your model config JSON and start PolyStrata:
+Apply the 4 GB / **256K** preset to your model config JSON and start PolyStrata:
 ```bash
 ./apply-preset.sh ~/PolyStrata/terminal/strata-qwen4-qwen4-35b-a3b-uncensored-v6-iq3_s-gsq.json
 ~/PolyStrata/terminal/run-qwen4-qwen4-35b-a3b-uncensored-v6-iq3_s-gsq.sh
@@ -79,6 +81,7 @@ Apply the 4 GB / 62K preset to your model config JSON and start PolyStrata:
 > **Optional overrides:**
 > - Pascal GPUs (GTX 1060 / 1070 / 1080): `CUDA_ARCH=61 ./install.sh`
 > - Tight RAM during `nvcc` build (< 16 GB): `JOBS=2 ./install.sh`
+> - Prefer 62K or 128K context: `MAX_CTX=131072 ./apply-preset.sh <config.json>` (default is `262144` / 256K)
 > - Prefer 8-bit KV instead of 4-bit KV: `KV_FMT=q8_0 ./apply-preset.sh <config.json>`
 > - Custom PolyStrata directory: `POLY_DIR=/path/to/PolyStrata ./install.sh`
 
@@ -138,9 +141,9 @@ cp ~/PolyStrata/terminal/build-poly-mmq/strata-poly ~/PolyStrata/terminal/engine
 
 ---
 
-## Flag Reference (`4 GB VRAM · 16 GB RAM · 62K Context`)
+## Flag Reference (`4 GB VRAM · 16 GB RAM · Up to 256K Context`)
 
-See [`presets/4gb-62k-q4kv.json`](presets/4gb-62k-q4kv.json) (max speed/headroom) and [`presets/4gb-62k-q8kv.json`](presets/4gb-62k-q8kv.json) (8-bit KV).
+See [`presets/4gb-256k-q4kv.json`](presets/4gb-256k-q4kv.json) (default full native **256K** — `5.0/15 GiB RAM`, `400 GPU experts`, `504 MiB swap`, zero VRAM growth thanks to Qwen4 hybrid GDN + pinned RAM KV), [`presets/4gb-62k-q4kv.json`](presets/4gb-62k-q4kv.json), and [`presets/4gb-62k-q8kv.json`](presets/4gb-62k-q8kv.json).
 
 | Flag | Purpose |
 |---|---|
